@@ -3,50 +3,64 @@
 
 ## Escalamiento en Azure con Maquinas Virtuales, Sacale Sets y Service Plans
 
-### Dependencias
-* Cree una cuenta gratuita dentro de Azure. Para hacerlo puede guiarse de esta [documentación](https://azure.microsoft.com/es-es/free/students/). Al hacerlo usted contará con $100 USD para gastar durante 12 meses.
-Antes de iniciar con el laboratorio, revise la siguiente documentación sobre las [Azure Functions](https://www.c-sharpcorner.com/article/an-overview-of-azure-functions/)
+#### Isaac David Palomo Peralta - Sebastian Duque Ceballos
 
-### Parte 0 - Entendiendo el escenario de calidad
+### Escalabilidad Serverless
 
-Adjunto a este laboratorio usted podrá encontrar una aplicación totalmente desarrollada que tiene como objetivo calcular el enésimo valor de la secuencia de Fibonnaci.
+Creación de Function App.
 
-**Escalabilidad**
-Cuando un conjunto de usuarios consulta un enésimo número (superior a 1000000) de la secuencia de Fibonacci de forma concurrente y el sistema se encuentra bajo condiciones normales de operación, todas las peticiones deben ser respondidas y el consumo de CPU del sistema no puede superar el 70%.
+![](images/part2/creacion%20recurso.png)
 
-### Escalabilidad Serverless (Functions)
+Despliegue de la function de Fibonacci a Azure usando Visual Studio Code.
 
-1. Cree una Function App tal cual como se muestra en las  imagenes.
+![](images/part2/despliegue%20azure.png)
 
-![](images/part3/part3-function-config.png)
+Prueba de la función desde Azure
 
-![](images/part3/part3-function-configii.png)
+![](images/part2/Prueba.png)
 
-2. Instale la extensión de **Azure Functions** para Visual Studio Code.
+#### Envío de 10 peticiones concurrentes.
 
-![](images/part3/part3-install-extension.png)
+Al ejecutar la colección de Postman con Newman configurada para enviar 10 peticiones concurrentes, se observó que los tiempos de respuesta fueron bastante rápidos y consistentes. No hubo diferencias significativas entre una petición y otra, lo que indica que la función respondió de manera estable bajo carga simultánea. Los resultados obtenidos muestran que el servicio mantuvo un buen desempeño, sin degradación notable en la latencia ni errores adicionales, lo cual evidencia que la aplicación puede manejar múltiples solicitudes concurrentes de forma eficiente.
 
-3. Despliegue la Function de Fibonacci a Azure usando Visual Studio Code. La primera vez que lo haga se le va a pedir autenticarse, siga las instrucciones.
+#### Si crearamos una Function que calcula Fibonacci recursivamente con memoización, la llamamos varias veces, esperamos 5 minutos sin usarla y la volvemos a llamar con los mismos valores, ¿qué ocurre?
 
-![](images/part3/part3-deploy-function-1.png)
+Al implementar la función Fibonacci con un enfoque recursivo y memoization, las primeras pruebas mostraron que las respuestas eran rápidas y consistentes, ya que los cálculos previos quedaban guardados en memoria y se reutilizaban en las siguientes llamadas. Sin embargo, después de dejar la función sin uso por unos minutos, al volver a invocarla se notó que la caché ya no estaba disponible: la aplicación tuvo que recalcular desde cero y el tiempo de respuesta inicial fue un poco mayor. En otras palabras, mientras la función está activa el memoization funciona muy bien, pero al entrar en reposo la memoria se pierde y se reinicia el proceso.
 
-![](images/part3/part3-deploy-function-2.png)
+## Preguntas
 
-4. Dirijase al portal de Azure y pruebe la function.
+1. ¿Qué es un Azure Function?
 
-![](images/part3/part3-test-function.png)
+Un Azure Function es un servicio de computación sin servidor dentro de la plataforma Microsoft Azure que permite ejecutar fragmentos de código en respuesta a eventos o solicitudes, sin necesidad de administrar infraestructura. Estas funciones se activan mediante disparadores (por ejemplo, una petición HTTP, un mensaje en una cola o un temporizador) y se ejecutan bajo demanda, consumiendo recursos únicamente durante su ejecución. Gracias a este modelo, ofrecen escalabilidad automática y eficiencia en costos, lo que las hace adecuadas para tareas específicas, procesos ligeros y escenarios de integración en aplicaciones distribuidas.
 
-5. Modifique la coleción de POSTMAN con NEWMAN de tal forma que pueda enviar 10 peticiones concurrentes. Verifique los resultados y presente un informe.
+2. ¿Que es serverless?
 
-6. Cree una nueva Function que resuleva el problema de Fibonacci pero esta vez utilice un enfoque recursivo con memoization. Pruebe la función varias veces, después no haga nada por al menos 5 minutos. Pruebe la función de nuevo con los valores anteriores. ¿Cuál es el comportamiento?.
+Un enfoque serverless es un modelo de computación en la nube donde el desarrollador no necesita preocuparse por administrar servidores ni infraestructura. En este esquema, el proveedor de nube (como Azure) se encarga de asignar automáticamente los recursos necesarios para ejecutar el código en respuesta a eventos o solicitudes, y dichos recursos solo se consumen mientras la función está activa. Esto permite escalar de manera automática, optimizar costos y simplificar el desarrollo, ya que el equipo se concentra únicamente en la lógica de la aplicación sin tener que gestionar el hardware o la configuración del servidor.
 
-**Preguntas**
+3. ¿Qué es el runtime y que implica seleccionarlo al momento de crear el Function App?
 
-* ¿Qué es un Azure Function?
-* ¿Qué es serverless?
-* ¿Qué es el runtime y que implica seleccionarlo al momento de crear el Function App?
-* ¿Por qué es necesario crear un Storage Account de la mano de un Function App?
-* ¿Cuáles son los tipos de planes para un Function App?, ¿En qué se diferencias?, mencione ventajas y desventajas de cada uno de ellos.
-* ¿Por qué la memoization falla o no funciona de forma correcta?
-* ¿Cómo funciona el sistema de facturación de las Function App?
-* Informe
+El runtime en Azure Functions es el entorno de ejecución que define cómo se interpreta y ejecuta el código de tu aplicación (por ejemplo, .NET, Node.js, Python, Java). Seleccionarlo al momento de crear el Function App implica decidir el lenguaje y las librerías base que estarán disponibles, así como las características de compatibilidad y mantenimiento que tendrá la función.
+
+4. ¿Por qué es necesario crear un Storage Account de la mano de un Function App?
+
+Es necesario crear un Storage Account junto con un Function App porque las funciones en Azure requieren un espacio de almacenamiento para manejar archivos internos y configuraciones críticas. El Storage se utiliza para guardar los logs de ejecución, las colas de mensajes, los triggers y los checkpoints que permiten que la función se ejecute correctamente y mantenga su estado entre invocaciones.
+
+
+5. ¿Cuáles son los tipos de planes para un Function App?, ¿En qué se diferencias?, mencione ventajas y desventajas de cada uno de ellos.
+
+| Plan                  | Características principales                                                                 | Ventajas                                                                                  | Desventajas                                                                 |
+|----------------------------|-------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
+| Flex Consumption       | Escalado automático hasta 1,000 instancias, pago por ejecución, integración con VNET, opciones de memoria (512 MB, 2 GB, 4 GB). | - Costos bajos: solo pagas por uso.<br>- Escalabilidad rápida.<br>- Menos “cold starts”.<br>- Ideal para cargas variables. | - Ejecuciones limitadas en duración.<br>- No apto para cargas continuas.<br>- Persistencia limitada de estado. |
+| Consumption (legado)   | Escalado automático, pago por ejecución, ejecución máxima de 5–10 min.                          | - Muy económico.<br>- Ideal para pruebas o proyectos pequeños.                                 | - “Cold starts” frecuentes.<br>- Limitaciones de tiempo de ejecución.<br>- Menor flexibilidad que Flex Consumption. |
+| Premium                | Instancias más potentes, escalado automático con “pre-warmed workers”, soporte para VNET, ejecución hasta 60 min. | - Sin “cold starts”.<br>- Ejecuciones largas.<br>- Integración avanzada con redes.<br>- Ideal para funciones críticas. | - Costos más altos (mensual fijo + ejecución).<br>- Puede ser excesivo para cargas pequeñas. |
+| Dedicated (App Service)| Corre sobre App Service Plan, control total del entorno, escalado manual.                       | - Control completo.<br>- Sin “cold starts”.<br>- Ideal para cargas constantes y aplicaciones empresariales. | - Costos elevados y fijos.<br>- Escalado manual, menos flexible. |
+| Container Apps         | Funciones empaquetadas en contenedores, ejecutadas en Azure Container Apps.                     | - Flexibilidad de despliegue.<br>- Ideal para microservicios y entornos híbridos.<br>- Pago por recursos usados. | - Mayor complejidad de configuración.<br>- No siempre necesario para funciones simples. |
+
+
+6. ¿Por qué la memoization falla o no funciona de forma correcta?
+
+La memoization falla o deja de funcionar correctamente en Azure Functions porque la memoria donde se guardan los resultados previos no es persistente: se mantiene solo mientras la instancia de la función está activa. Cuando la aplicación entra en reposo (idle) o se reinicia por un cold start, esa caché se pierde y la función debe recalcular desde cero.
+
+7. ¿Cómo funciona el sistema de facturación de las Function App?
+
+El sistema de facturación de Azure Functions depende del plan elegido. En el plan de consumo, se cobra únicamente por las ejecuciones y el tiempo de uso medido en gigabyte-segundos, lo que lo hace económico para cargas variables. En los planes Premium y Dedicated/App Service, además de las ejecuciones, se paga un costo fijo mensual por las instancias reservadas, ofreciendo mayor rendimiento y disponibilidad. 
